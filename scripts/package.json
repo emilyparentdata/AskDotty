@@ -1,0 +1,8 @@
+{
+  "name": "dotty-scripts",
+  "private": true,
+  "description": "Admin scripts for the Dotty study (code generation)",
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dotty — Chat</title>
+  <meta name="theme-color" content="#FAF6EF">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/dotty.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/dotty-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="chat-page">
+  <header class="chat-header">
+    <div class="chat-brand">
+      <svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="#E07856"/>
+        <circle cx="44" cy="52" r="5.5" fill="#3D3833"/>
+        <circle cx="76" cy="52" r="5.5" fill="#3D3833"/>
+        <path d="M42 72 Q60 88 78 72" stroke="#3D3833" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span class="chat-title">Dotty</span>
+    </div>
+    <div class="chat-user">
+      <span id="chat-username" class="chat-username"></span>
+      <button id="signout-btn" class="btn-link" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <div class="chat-frame-wrap">
+    <!-- The Dotty chatbot loads here -->
+    <iframe id="chat-frame" class="chat-frame" title="Chat with Dotty"
+            allow="microphone; clipboard-write" hidden></iframe>
+
+    <!-- Friendly placeholder until CHATBOT_URL is configured -->
+    <div id="chat-placeholder" class="chat-placeholder" hidden>
+      <div class="dotty-mark" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="72" height="72">
+          <circle cx="60" cy="60" r="52" fill="#E07856"/>
+          <circle cx="44" cy="52" r="5.5" fill="#3D3833"/>
+          <circle cx="76" cy="52" r="5.5" fill="#3D3833"/>
+          <path d="M42 72 Q60 88 78 72" stroke="#3D3833" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <circle cx="93" cy="27" r="8" fill="#F2C94C"/>
+        </svg>
+      </div>
+      <h1>Almost ready!</h1>
+      <p class="lede">Dotty's chat isn't connected yet.<br>
+      <span class="placeholder-note">(Set <code>CHATBOT_URL</code> in <code>js/config.js</code>.)</span></p>
+    </div>
+  </div>
+
+  <script type="module" src="/js/chat.js"></script>
+</body>
+</html>
