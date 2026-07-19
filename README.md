@@ -54,7 +54,7 @@ cd scripts
 npm install
 # one time: download a service account key
 #   Firebase Console → Project settings → Service accounts → Generate new private key
-#   save as scripts/service-account.json  (gitignored — keep it private)
+#   save as ~/.secrets/askdotty-service-account.json  (outside the repo — keep it private)
 node generate-codes.js 100
 ```
 

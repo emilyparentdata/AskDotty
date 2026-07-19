@@ -49,10 +49,14 @@ async function main() {
     admin.initializeApp({ projectId: readProjectId() || "demo-dotty" });
     console.log("Writing to the LOCAL EMULATOR (127.0.0.1:8080)");
   } else {
-    const keyPath = path.join(__dirname, "service-account.json");
+    const keyPath = path.join(
+      require("os").homedir(),
+      ".secrets",
+      "askdotty-service-account.json"
+    );
     if (!fs.existsSync(keyPath)) {
       console.error(
-        "Missing scripts/service-account.json.\n" +
+        "Missing ~/.secrets/askdotty-service-account.json.\n" +
           "Firebase Console → Project settings → Service accounts → Generate new private key."
       );
       process.exit(1);
