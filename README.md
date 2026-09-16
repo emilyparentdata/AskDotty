@@ -59,12 +59,19 @@ In `public/js/config.js`:
   real inbox, and the ID is the random Firebase Auth UID, never the username.
 
 **Open with Dewey (2026-09-16):** Scott's instructions say to call
-`Dewey.identify(participantId, email, {})`, but the script their key serves
-defines no `identify` — only `setContext`, `clearContext`, `start`, and a
-`userToken` option that becomes `user_access_token` on the iframe URL. The
-chat loads and works; conversations just aren't linked across visits yet.
-`startDotty()` waits ~5s for `identify` and calls it if it appears, so once
-Dewey ships it (or tells us the right call) this may need no change.
+`window.Dewey.identify(participantId, email, {})`, but the script their key
+serves defines neither `window.Dewey` nor any `identify` (the file contains no
+such string in any casing) — only `window.dewey` with `setContext`,
+`clearContext`, `start`, and a `userToken` option that becomes
+`user_access_token` on the iframe URL. Asked whether a newer script version is
+needed or whether the key has to be enabled for it. The chat loads and works;
+conversations just aren't linked across visits yet. `startDotty()` watches for
+`identify` under either capitalization and calls it as soon as it exists, so
+this may need no code change once Dewey ships it.
+
+Scott confirmed (2026-09-16) that identify never loads past conversations — it
+only tags the new one — so a participant can't see someone else's history on a
+shared device, and nothing needs clearing at sign-out.
 
 ## Generate enrollment codes
 

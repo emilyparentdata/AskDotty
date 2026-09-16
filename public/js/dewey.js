@@ -9,6 +9,8 @@
 import { DEWEY_KEY, DEWEY_EMAIL_DOMAIN } from "./config.js";
 
 const SNIPPET_VERSION = "0.0.4";
+const IDENTIFY_WAIT_MS = 5000;
+const IDENTIFY_LATE_WAIT_MS = 30000;
 const SCRIPT_URL = (key) => `https://app.askdewey.com/dewey.js/v1/${key}/dewey.min.js`;
 
 function loadScript(key, options) {
@@ -30,17 +32,23 @@ function loadScript(key, options) {
   return dewey.load(key, options).then(() => dewey);
 }
 
-// The widget defines its API on window.Dewey (or window.dewey) once loaded.
+// The widget defines its API on window.Dewey or window.dewey once loaded.
 function api() {
   return window.Dewey || window.dewey;
 }
 
+function identifyFn() {
+  const fn = api()?.identify;
+  return typeof fn === "function" ? fn : null;
+}
+
 // identify may be attached a moment after the script's onload fires.
-async function waitForIdentify(timeoutMs = 5000) {
+async function waitForIdentify(timeoutMs) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (typeof api()?.identify === "function") return api().identify;
-    await new Promise((r) => setTimeout(r, 100));
+    const fn = identifyFn();
+    if (fn) return fn;
+    await new Promise((r) => setTimeout(r, 250));
   }
   return null;
 }
@@ -49,16 +57,21 @@ async function waitForIdentify(timeoutMs = 5000) {
 export async function startDotty(participantId, targetElementId) {
   if (!DEWEY_KEY) throw new Error("DEWEY_KEY is not set.");
   const dewey = await loadScript(DEWEY_KEY, { verbose: false, targetElementId });
-
-  const identify = await waitForIdentify();
   const email = `${participantId}@${DEWEY_EMAIL_DOMAIN}`;
-  if (identify) {
-    identify.call(api(), participantId, email, {});
-  } else {
-    // Don't block the chat: without it, conversations are still recorded,
-    // just not linked across visits.
-    console.error("Dewey.identify never appeared — conversations won't be linked.");
-  }
+
+  const identify = await waitForIdentify(IDENTIFY_WAIT_MS);
+  if (identify) identify.call(api(), participantId, email, {});
 
   (api().start || dewey.start).call(api());
+
+  // As of 2026-09-16 the script Dewey's key serves defines no identify
+  // (see README). Keep watching in the background, so conversations start
+  // being linked the moment they ship it, under either capitalization.
+  // Never awaited: the chat is already running and works either way.
+  if (!identify) {
+    waitForIdentify(IDENTIFY_LATE_WAIT_MS).then((late) => {
+      if (late) late.call(api(), participantId, email, {});
+      else console.error("Dewey.identify never appeared — conversations won't be linked.");
+    });
+  }
 }
