@@ -131,6 +131,7 @@ firestore.rules   security rules (deny-by-default)
 functions/index.js          resetPin Cloud Function
 scripts/generate-codes.js   code batch generator + CSV export
 scripts/test-rules.js       security rules tests (needs the emulator)
+scripts/reset-accounts.js   releases enrolled accounts + frees their codes
 ```
 
 ## Study notes
@@ -139,5 +140,8 @@ scripts/test-rules.js       security rules tests (needs the emulator)
   information — edit it in `public/index.html`.
 - Whoever holds a study card can reset that account's PIN, so the card is the
   root credential — participants should keep it private.
-- Accounts from the first draft (username-only login) won't work with this
-  version; clear the test data in Firestore before launch.
+- Test accounts: `node reset-accounts.js --all-claimed` lists what it would
+  delete and changes nothing; add `--confirm` to apply. It deletes the
+  participant record, its visit log and the login, and returns the code to
+  unclaimed so the card can be reused. Accounts from the first draft
+  (username-only, no login behind them) were cleared this way on 2026-09-16.
