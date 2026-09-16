@@ -1,7 +1,7 @@
 // Wiring for chat.html — session guard, chat embed, visit logging.
 
 import { loadSession, signOut, recordVisit } from "./auth.js";
-import { startDotty } from "./dewey.js";
+import { startDotty, forgetParticipant } from "./dewey.js";
 
 const session = await loadSession().catch(() => null);
 
@@ -16,6 +16,7 @@ if (!session) {
   const placeholder = document.getElementById("chat-placeholder");
 
   document.getElementById("signout-btn").addEventListener("click", async () => {
+    forgetParticipant();
     await signOut();
     location.replace("/");
   });

@@ -58,20 +58,21 @@ In `public/js/config.js`:
   identified with: `<participantId>@participants.askdotty.org`. It is never a
   real inbox, and the ID is the random Firebase Auth UID, never the username.
 
-**Open with Dewey (2026-09-16):** Scott's instructions say to call
-`window.Dewey.identify(participantId, email, {})`, but the script their key
-serves defines neither `window.Dewey` nor any `identify` (the file contains no
-such string in any casing) — only `window.dewey` with `setContext`,
-`clearContext`, `start`, and a `userToken` option that becomes
-`user_access_token` on the iframe URL. Asked whether a newer script version is
-needed or whether the key has to be enabled for it. The chat loads and works;
-conversations just aren't linked across visits yet. `startDotty()` watches for
-`identify` under either capitalization and calls it as soon as it exists, so
-this may need no code change once Dewey ships it.
+**Open with Dewey (2026-09-16):** Dewey shipped `window.Dewey.identify`, and
+the page calls it with the participant ID before `start()`. Their chat then
+refuses the session — "Chat could not verify your session" — because our
+origin isn't in Dewey's `identity_origins` allowlist. **Until Dewey allowlists
+our origins the chat will not work**, since their SDK never falls back to an
+unattributed session. Asked Scott to add the Firebase Hosting domains,
+askdotty.org, and localhost for testing.
 
-Scott confirmed (2026-09-16) that identify never loads past conversations — it
-only tags the new one — so a participant can't see someone else's history on a
-shared device, and nothing needs clearing at sign-out.
+Note their script is served with an 8-day cache lifetime, so a fix on Dewey's
+side can take days to reach browsers: `DEWEY_SCRIPT_VERSION` in
+`public/js/dewey.js` is a cache-buster to pull their latest.
+
+On sign-out the page calls `Dewey.resetIdentity()` so a shared device starts
+clean for the next participant. Scott confirmed identify never loads past
+conversations, so history can't leak between participants either way.
 
 ## Generate enrollment codes
 

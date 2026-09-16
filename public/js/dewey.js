@@ -10,8 +10,14 @@ import { DEWEY_KEY, DEWEY_EMAIL_DOMAIN } from "./config.js";
 
 const SNIPPET_VERSION = "0.0.4";
 const IDENTIFY_WAIT_MS = 5000;
-const IDENTIFY_LATE_WAIT_MS = 30000;
-const SCRIPT_URL = (key) => `https://app.askdewey.com/dewey.js/v1/${key}/dewey.min.js`;
+
+// Dewey serves this file with an 8-day cache lifetime, so a fix on their
+// side can take days to reach browsers (their identify shipped on
+// 2026-09-16 and the plain URL still served the old build). Bumping this
+// date pulls their latest through the CDN cache.
+const DEWEY_SCRIPT_VERSION = "2026-09-16";
+const SCRIPT_URL = (key) =>
+  `https://app.askdewey.com/dewey.js/v1/${key}/dewey.min.js?v=${DEWEY_SCRIPT_VERSION}`;
 
 function loadScript(key, options) {
   const dewey = (window.dewey = window.dewey || {});
@@ -57,21 +63,27 @@ async function waitForIdentify(timeoutMs) {
 export async function startDotty(participantId, targetElementId) {
   if (!DEWEY_KEY) throw new Error("DEWEY_KEY is not set.");
   const dewey = await loadScript(DEWEY_KEY, { verbose: false, targetElementId });
-  const email = `${participantId}@${DEWEY_EMAIL_DOMAIN}`;
 
+  // Identify before start(): Dewey queues the call until its iframe is
+  // ready, and never submits a question without attribution.
   const identify = await waitForIdentify(IDENTIFY_WAIT_MS);
-  if (identify) identify.call(api(), participantId, email, {});
+  if (identify) {
+    identify(participantId, `${participantId}@${DEWEY_EMAIL_DOMAIN}`, {});
+  } else {
+    // Don't block the chat: conversations are still recorded, just not
+    // linked across visits.
+    console.error("Dewey.identify never appeared — conversations won't be linked.");
+  }
 
-  (api().start || dewey.start).call(api());
+  (api().start || dewey.start).call(dewey);
+}
 
-  // As of 2026-09-16 the script Dewey's key serves defines no identify
-  // (see README). Keep watching in the background, so conversations start
-  // being linked the moment they ship it, under either capitalization.
-  // Never awaited: the chat is already running and works either way.
-  if (!identify) {
-    waitForIdentify(IDENTIFY_LATE_WAIT_MS).then((late) => {
-      if (late) late.call(api(), participantId, email, {});
-      else console.error("Dewey.identify never appeared — conversations won't be linked.");
-    });
+// Clears the identity so the next participant on a shared device starts
+// clean. Safe to call when Dewey never loaded.
+export function forgetParticipant() {
+  try {
+    window.Dewey?.resetIdentity?.();
+  } catch (err) {
+    console.error(err);
   }
 }
