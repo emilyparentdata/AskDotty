@@ -4,8 +4,8 @@
 //
 // Setup (one time):
 //   1. Firebase Console → Project settings → Service accounts →
-//      "Generate new private key" → save as scripts/service-account.json
-//      (this file is gitignored — never share or deploy it)
+//      "Generate new private key" → save as
+//      ~/.secrets/askdotty-service-account.json (outside the repo)
 //   2. cd scripts && npm install
 //
 // Usage:
@@ -92,6 +92,7 @@ async function main() {
       batch.set(db.collection("codes").doc(code), {
         status: "unclaimed",
         participantId: null,
+        username: null,
         claimedAt: null,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });

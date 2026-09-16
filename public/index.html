@@ -17,7 +17,7 @@
 <body>
   <main class="page">
 
-    <!-- Step 1: Welcome + login -->
+    <!-- Returning participants: username + PIN -->
     <section id="step-login" class="card" hidden>
       <div class="dotty-mark" aria-hidden="true">
         <svg viewBox="0 0 120 120" width="88" height="88">
@@ -31,23 +31,28 @@
       <h1>Hi, I'm Dotty.</h1>
       <p class="lede">I'm here to answer your questions about your care — any time, day or night.</p>
 
-      <form id="login-form" autocomplete="off" novalidate>
-        <label for="login-input" class="field-label">Enter your code or username</label>
-        <input id="login-input" class="text-input" type="text" inputmode="text"
-               autocapitalize="characters" autocorrect="off" spellcheck="false"
-               placeholder="e.g. DOTTY-XXXX-XXXX" required>
+      <form id="login-form" novalidate>
+        <label for="login-username" class="field-label">Username</label>
+        <input id="login-username" class="text-input" type="text" name="username"
+               autocomplete="username" autocapitalize="off" autocorrect="off"
+               spellcheck="false" required>
+        <label for="login-pin" class="field-label field-gap">6-digit PIN</label>
+        <input id="login-pin" class="text-input pin-input" type="password" name="pin"
+               inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               autocomplete="current-password" required>
         <p id="login-error" class="error-msg" role="alert" hidden></p>
         <button type="submit" class="btn-primary" id="login-btn">
-          <span class="btn-label">Continue</span>
+          <span class="btn-label">Sign in</span>
         </button>
       </form>
 
-      <p class="help-text">Your code is on the card you received when you joined the study.<br>
-      Been here before? Just enter the username you created.</p>
+      <button type="button" class="btn-ghost" id="to-code-btn">First time here? Use the code on your card</button>
+      <p class="help-text">Forgot your username or PIN?
+        <button type="button" class="btn-link inline" id="forgot-btn">Use your card code to reset</button></p>
     </section>
 
-    <!-- Step 2: Create a username (first visit only) -->
-    <section id="step-username" class="card" hidden>
+    <!-- Card code: first visit, or recovering a forgotten login -->
+    <section id="step-code" class="card" hidden>
       <div class="dotty-mark small" aria-hidden="true">
         <svg viewBox="0 0 120 120" width="64" height="64">
           <circle cx="60" cy="60" r="52" fill="#E07856"/>
@@ -57,25 +62,78 @@
           <circle cx="93" cy="27" r="8" fill="#F2C94C"/>
         </svg>
       </div>
-      <h1>Welcome! Let's pick your username.</h1>
-      <p class="lede">You'll use it to sign in next time. Please pick a nickname that is
-      <strong>not</strong> your real name or email — something fun that only you would know.</p>
+      <h1>Enter your study code</h1>
+      <p class="lede">It's on the card you received when you joined the study.</p>
 
-      <form id="username-form" autocomplete="off" novalidate>
-        <label for="username-input" class="field-label">Choose a username</label>
-        <div class="input-row">
-          <input id="username-input" class="text-input" type="text" inputmode="text"
-                 autocapitalize="off" autocorrect="off" spellcheck="false"
-                 placeholder="e.g. BraveOtter42" minlength="4" maxlength="24" required>
-        </div>
+      <form id="code-form" autocomplete="off" novalidate>
+        <label for="code-input" class="field-label">Study code</label>
+        <input id="code-input" class="text-input" type="text"
+               autocapitalize="characters" autocorrect="off" spellcheck="false"
+               placeholder="e.g. DOTTY-XXXX-XXXX" required>
+        <p id="code-error" class="error-msg" role="alert" hidden></p>
+        <button type="submit" class="btn-primary" id="code-btn">
+          <span class="btn-label">Continue</span>
+        </button>
+      </form>
+
+      <button type="button" class="btn-link back-btn">← Back to sign in</button>
+    </section>
+
+    <!-- First visit: choose username + PIN -->
+    <section id="step-signup" class="card" hidden>
+      <h1>Welcome! Let's set up your login.</h1>
+      <p class="lede">Please pick a nickname that is <strong>not</strong> your real name or
+      email — something fun that only you would know.</p>
+
+      <form id="signup-form" novalidate>
+        <label for="signup-username" class="field-label">Choose a username</label>
+        <input id="signup-username" class="text-input" type="text" name="username"
+               autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"
+               placeholder="e.g. BraveOtter42" minlength="4" maxlength="24" required>
         <button type="button" class="btn-ghost" id="suggest-btn">✨ Suggest one for me</button>
-        <p id="username-error" class="error-msg" role="alert" hidden></p>
-        <button type="submit" class="btn-primary" id="username-btn">
+
+        <label for="signup-pin" class="field-label field-gap">Choose a 6-digit PIN</label>
+        <input id="signup-pin" class="text-input pin-input" type="password" name="pin"
+               inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               autocomplete="new-password" required>
+        <label for="signup-pin2" class="field-label field-gap">Type your PIN again</label>
+        <input id="signup-pin2" class="text-input pin-input" type="password"
+               inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               autocomplete="new-password" required>
+
+        <p id="signup-error" class="error-msg" role="alert" hidden></p>
+        <button type="submit" class="btn-primary" id="signup-btn">
           <span class="btn-label">This is me — let's go</span>
         </button>
       </form>
 
-      <p class="help-text">Write it down somewhere handy. You can always sign in with your study code too.</p>
+      <p class="help-text">Write your username and PIN down somewhere handy.
+      If you forget them, you can reset with your study code.</p>
+    </section>
+
+    <!-- Returning with a card code: reset PIN -->
+    <section id="step-reset" class="card" hidden>
+      <h1>Welcome back!</h1>
+      <p class="lede">Your username is</p>
+      <p class="username-reveal" id="reset-username"></p>
+
+      <form id="reset-form" novalidate>
+        <input type="text" name="username" id="reset-username-field" autocomplete="username" hidden>
+        <label for="reset-pin" class="field-label">Choose a new 6-digit PIN</label>
+        <input id="reset-pin" class="text-input pin-input" type="password" name="pin"
+               inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               autocomplete="new-password" required>
+        <label for="reset-pin2" class="field-label field-gap">Type your PIN again</label>
+        <input id="reset-pin2" class="text-input pin-input" type="password"
+               inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               autocomplete="new-password" required>
+        <p id="reset-error" class="error-msg" role="alert" hidden></p>
+        <button type="submit" class="btn-primary" id="reset-btn">
+          <span class="btn-label">Save PIN and sign in</span>
+        </button>
+      </form>
+
+      <button type="button" class="btn-link back-btn">← Back to sign in</button>
     </section>
 
     <!-- Shown briefly while checking an existing session -->

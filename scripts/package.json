@@ -4,5 +4,9 @@
   "description": "Admin scripts for the Dotty study (code generation)",
   "dependencies": {
     "firebase-admin": "^13.0.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
   }
 }

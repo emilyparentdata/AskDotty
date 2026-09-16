@@ -111,6 +111,17 @@ h1 {
 
 .text-input::placeholder { color: #B8AEA2; letter-spacing: 0; }
 
+.pin-input { letter-spacing: 0.4em; font-size: 1.3rem; }
+
+.field-gap { margin-top: 18px; }
+
+.username-reveal {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin: 0 0 20px;
+  word-break: break-all;
+}
+
 .btn-primary {
   width: 100%;
   margin-top: 16px;
@@ -162,6 +173,8 @@ h1 {
 }
 
 .btn-link:hover { color: var(--ink); }
+.btn-link.inline { padding: 0; font-size: inherit; }
+.back-btn { margin-top: 14px; }
 
 .error-msg {
   color: var(--danger);

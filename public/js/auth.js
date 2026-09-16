@@ -1,13 +1,16 @@
 // Dotty auth & session logic.
-// Identity = a random participant ID stored in localStorage (plus a cookie
-// fallback). Firebase Anonymous Auth is only used so Firestore security
-// rules can require a signed-in client.
+// Identity = a Firebase Auth email/password account. The "email" is built
+// from the self-chosen username (never a real address) and the password is
+// a 6-digit PIN. The account's UID is the participant ID.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import {
   getAuth,
-  signInAnonymously,
   onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut as fbSignOut,
+  deleteUser,
   connectAuthEmulator,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
@@ -22,90 +25,68 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import {
+  getFunctions,
+  httpsCallable,
+  connectFunctionsEmulator,
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
+import {
   firebaseConfig,
   CODE_PREFIX,
   CODE_BODY_LENGTH,
+  LOGIN_EMAIL_DOMAIN,
   USE_EMULATORS_ON_LOCALHOST,
 } from "./config.js";
 
 // ---------- Firebase bootstrap ----------
 
-let app, auth, db;
+let app, auth, db, functions;
 
-export async function initFirebase() {
-  if (app) return { auth, db };
+export function initFirebase() {
+  if (app) return { auth, db, functions };
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
+  functions = getFunctions(app);
 
   const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
   if (USE_EMULATORS_ON_LOCALHOST && isLocal) {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    connectFunctionsEmulator(functions, "127.0.0.1", 5001);
   }
 
-  await ensureSignedIn();
-  return { auth, db };
+  clearLegacySession();
+  return { auth, db, functions };
 }
 
-function ensureSignedIn() {
-  return new Promise((resolve, reject) => {
+// The first draft kept the session in localStorage + a cookie. Firebase Auth
+// now persists the login itself, so remove the old copy.
+function clearLegacySession() {
+  try {
+    localStorage.removeItem("dotty_session_v1");
+  } catch (_) { /* ignore */ }
+  document.cookie = "dotty_session_v1=; path=/; max-age=0";
+}
+
+// Resolves with the signed-in Firebase user, or null.
+export function currentUser() {
+  initFirebase();
+  return new Promise((resolve) => {
     const stop = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        stop();
-        resolve(user);
-      } else {
-        signInAnonymously(auth).catch((err) => {
-          stop();
-          reject(err);
-        });
-      }
+      stop();
+      resolve(user);
     });
   });
 }
 
-// ---------- Session persistence ----------
-
-const SESSION_KEY = "dotty_session_v1";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 400; // 400 days (browser maximum)
-
-export function saveSession(session) {
-  const json = JSON.stringify(session);
-  try {
-    localStorage.setItem(SESSION_KEY, json);
-  } catch (_) {
-    /* private browsing edge cases — cookie still saves below */
-  }
-  document.cookie =
-    SESSION_KEY + "=" + encodeURIComponent(json) +
-    "; path=/; max-age=" + COOKIE_MAX_AGE + "; SameSite=Lax" +
-    (location.protocol === "https:" ? "; Secure" : "");
+function loginEmail(username) {
+  return username.trim().toLowerCase() + "@" + LOGIN_EMAIL_DOMAIN;
 }
 
-export function getSession() {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (_) { /* fall through to cookie */ }
-
-  const match = document.cookie.match(
-    new RegExp("(?:^|;\\s*)" + SESSION_KEY + "=([^;]+)")
-  );
-  if (match) {
-    try {
-      const session = JSON.parse(decodeURIComponent(match[1]));
-      saveSession(session); // restore localStorage from cookie
-      return session;
-    } catch (_) { /* corrupt cookie — ignore */ }
-  }
-  return null;
-}
-
-export function clearSession() {
-  try {
-    localStorage.removeItem(SESSION_KEY);
-  } catch (_) { /* ignore */ }
-  document.cookie = SESSION_KEY + "=; path=/; max-age=0";
+function dottyError(kind, message) {
+  const err = new Error(message);
+  err.dotty = kind;
+  return err;
 }
 
 // ---------- Code helpers ----------
@@ -123,74 +104,81 @@ export function normalizeCode(raw) {
   return CODE_PREFIX + "-" + s.slice(0, 4) + "-" + s.slice(4);
 }
 
-// ---------- Login / enrollment ----------
-
-// Figures out what the user typed and acts on it. Returns one of:
-//   { type: "ok", session }            — logged in
-//   { type: "new-code", code }         — valid unclaimed code → create username
-//   { type: "not-found" }              — nothing matched
-export async function loginWithCodeOrUsername(input) {
-  await initFirebase();
+// Looks up a study card code. Returns one of:
+//   { status: "unclaimed", code }            — first visit → create account
+//   { status: "claimed", code, username }    — returning → reset PIN
+//   null                                     — not a valid code
+export async function lookupCode(input) {
+  initFirebase();
   const code = normalizeCode(input);
-
-  if (code) {
-    const snap = await getDoc(doc(db, "codes", code));
-    if (snap.exists()) {
-      const data = snap.data();
-      if (data.status === "unclaimed") return { type: "new-code", code };
-      const session = await loadParticipant(data.participantId);
-      if (session) return { type: "ok", session };
-    }
-    // An 8-character username can look like a code — fall through and
-    // try it as a username before giving up.
-  }
-
-  const uname = (input || "").trim().toLowerCase();
-  if (/^[a-z0-9]{4,24}$/.test(uname)) {
-    const snap = await getDoc(doc(db, "usernames", uname));
-    if (snap.exists()) {
-      const session = await loadParticipant(snap.data().participantId);
-      if (session) return { type: "ok", session };
-    }
-  }
-
-  return { type: "not-found" };
-}
-
-async function loadParticipant(participantId) {
-  if (!participantId) return null;
-  const snap = await getDoc(doc(db, "participants", participantId));
+  if (!code) return null;
+  const snap = await getDoc(doc(db, "codes", code));
   if (!snap.exists()) return null;
   const data = snap.data();
-  const session = {
-    participantId,
-    username: data.username || "",
-    code: data.code || "",
-  };
-  saveSession(session);
+  if (data.status === "unclaimed") return { status: "unclaimed", code };
+  return { status: "claimed", code, username: data.username || "" };
+}
+
+// ---------- Login / enrollment ----------
+
+export async function signIn(username, pin) {
+  initFirebase();
+  try {
+    await signInWithEmailAndPassword(auth, loginEmail(username), pin);
+  } catch (err) {
+    throw translateAuthError(err);
+  }
+  const session = await loadSession();
+  if (!session) {
+    // An auth account without a claimed code — not a real participant.
+    await fbSignOut(auth);
+    throw dottyError("bad-login", "No participant record.");
+  }
   return session;
 }
 
-// Claims the code and creates the account in one atomic batch.
-// Throws { code: "username-taken" | "code-taken" | ... } style errors.
-export async function createAccount(code, rawUsername) {
-  await initFirebase();
-  const username = rawUsername.trim();
-  const usernameKey = username.toLowerCase();
+function translateAuthError(err) {
+  switch (err && err.code) {
+    case "auth/invalid-credential":
+    case "auth/invalid-login-credentials":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+    case "auth/invalid-email":
+      return dottyError("bad-login", "Wrong username or PIN.");
+    case "auth/too-many-requests":
+      return dottyError("too-many", "Too many attempts.");
+    case "auth/network-request-failed":
+      return dottyError("network", "Network error.");
+    default:
+      return err;
+  }
+}
 
-  // Friendlier error than the batch's permission-denied.
-  const existing = await getDoc(doc(db, "usernames", usernameKey));
-  if (existing.exists()) {
-    const err = new Error("That username is taken.");
-    err.dotty = "username-taken";
-    throw err;
+// Creates the login and claims the code. The code claim and participant
+// record are written in one atomic batch.
+export async function createAccount(code, rawUsername, pin) {
+  initFirebase();
+  const username = rawUsername.trim();
+  const email = loginEmail(username);
+
+  let user;
+  try {
+    user = (await createUserWithEmailAndPassword(auth, email, pin)).user;
+  } catch (err) {
+    if (err && err.code === "auth/email-already-in-use") {
+      user = await recoverUnfinishedSignup(email, pin);
+      if (!user) throw dottyError("username-taken", "That username is taken.");
+    } else {
+      throw translateAuthError(err);
+    }
   }
 
-  const participantId = randomId(20);
+  const participantId = user.uid;
   const batch = writeBatch(db);
   batch.update(doc(db, "codes", code), {
     status: "claimed",
     participantId,
+    username,
     claimedAt: serverTimestamp(),
   });
   batch.set(doc(db, "participants", participantId), {
@@ -199,42 +187,71 @@ export async function createAccount(code, rawUsername) {
     createdAt: serverTimestamp(),
     lastSeenAt: serverTimestamp(),
   });
-  batch.set(doc(db, "usernames", usernameKey), {
-    participantId,
-    createdAt: serverTimestamp(),
-  });
 
   try {
     await batch.commit();
   } catch (err) {
-    // permission-denied = code was claimed, or username was taken, in a race.
+    // Don't leave a login behind that squats the username.
+    await deleteUser(user).catch(() => {});
     if (err && err.code === "permission-denied") {
-      const e = new Error("Something went wrong claiming that code.");
-      e.dotty = "claim-failed";
-      throw e;
+      throw dottyError("claim-failed", "Something went wrong claiming that code.");
     }
     throw err;
   }
 
-  const session = { participantId, username, code };
-  saveSession(session);
-  return session;
+  return { participantId, username, code };
 }
 
-function randomId(length) {
-  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  let out = "";
-  for (const b of bytes) out += chars[b % chars.length];
-  return out;
+// If a previous signup created the login but never claimed the code (tab
+// closed mid-way), the same username + PIN picks up where it left off.
+async function recoverUnfinishedSignup(email, pin) {
+  try {
+    const { user } = await signInWithEmailAndPassword(auth, email, pin);
+    const snap = await getDoc(doc(db, "participants", user.uid));
+    if (!snap.exists()) return user;
+    await fbSignOut(auth);
+  } catch (_) { /* someone else's username */ }
+  return null;
+}
+
+// Sets a new PIN using the study card code (server-side), then signs in.
+export async function resetPinWithCode(code, pin) {
+  initFirebase();
+  let username;
+  try {
+    const result = await httpsCallable(functions, "resetPin")({ code, pin });
+    username = result.data.username;
+  } catch (err) {
+    console.error(err);
+    throw dottyError("reset-failed", "PIN reset is unavailable.");
+  }
+  return signIn(username, pin);
+}
+
+export async function loadSession() {
+  initFirebase();
+  const user = auth.currentUser || (await currentUser());
+  if (!user) return null;
+  const snap = await getDoc(doc(db, "participants", user.uid));
+  if (!snap.exists()) return null;
+  const data = snap.data();
+  return {
+    participantId: user.uid,
+    username: data.username || "",
+    code: data.code || "",
+  };
+}
+
+export function signOut() {
+  initFirebase();
+  return fbSignOut(auth);
 }
 
 // ---------- Session logging (for the study) ----------
 
 export async function recordVisit(participantId) {
   try {
-    await initFirebase();
+    initFirebase();
     await addDoc(collection(db, "participants", participantId, "sessions"), {
       at: serverTimestamp(),
       userAgent: (navigator.userAgent || "").slice(0, 200),
@@ -245,6 +262,32 @@ export async function recordVisit(participantId) {
   } catch (_) {
     // Logging must never block the participant from reaching the chat.
   }
+}
+
+// ---------- PIN validation ----------
+
+// Keep in sync with functions/index.js.
+const COMMON_PINS = new Set([
+  "112233", "123321", "147258", "159753", "258369", "369258",
+  "741852", "789456", "102030", "123654", "111222", "121314",
+]);
+
+export function validatePin(raw) {
+  const pin = (raw || "").trim();
+  if (!/^\d{6}$/.test(pin)) {
+    return { ok: false, reason: "Your PIN needs to be exactly 6 digits." };
+  }
+  const digits = [...pin].map(Number);
+  const steps = new Set(digits.slice(1).map((d, i) => d - digits[i]));
+  const isRun = steps.size === 1 && [0, 1, -1].includes([...steps][0]);
+  const isRepeat = pin === pin.slice(0, 2).repeat(3) || pin === pin.slice(0, 3).repeat(2);
+  if (isRun || isRepeat || COMMON_PINS.has(pin)) {
+    return {
+      ok: false,
+      reason: "That PIN is too easy to guess. Please pick one that isn't a simple pattern.",
+    };
+  }
+  return { ok: true };
 }
 
 // ---------- Username validation (PII screening) ----------
@@ -294,6 +337,9 @@ export function validateUsername(raw) {
   }
   if (!/[A-Za-z]/.test(name)) {
     return { ok: false, reason: "Please include at least one letter." };
+  }
+  if (normalizeCode(name)) {
+    return { ok: false, reason: "That looks like a study code. Please pick a nickname instead." };
   }
 
   const lower = name.toLowerCase();

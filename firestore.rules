@@ -7,52 +7,60 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Enrollment codes. Doc IDs are unguessable (DOTTY-XXXX-XXXX), so
-    // allowing `get` is safe; `list` is denied to prevent enumeration.
+    // Logins are <username>@login.askdotty.org (see LOGIN_EMAIL_DOMAIN in
+    // public/js/config.js). Ties a username to the account writing it.
+    function isLoginFor(username) {
+      return request.auth.token.email == username.lower() + '@login.askdotty.org';
+    }
+
+    function codeDoc(code) {
+      return /databases/$(database)/documents/codes/$(code);
+    }
+
+    function participantDoc(pid) {
+      return /databases/$(database)/documents/participants/$(pid);
+    }
+
+    // Enrollment codes. Doc IDs are unguessable (DOTTY-XXXX-XXXX) and the
+    // code is read before sign-in, so `get` is open; `list` is denied to
+    // prevent enumeration.
     match /codes/{code} {
-      allow get: if signedIn();
+      allow get: if true;
       allow list: if false;
-      // Only the claim transition is allowed: unclaimed -> claimed,
-      // touching exactly the expected fields.
+      // Only the claim transition is allowed: unclaimed -> claimed by the
+      // signed-in account, together with its participant record.
       allow update: if signedIn()
         && resource.data.status == "unclaimed"
         && request.resource.data.status == "claimed"
-        && request.resource.data.participantId is string
-        && request.resource.data.participantId.size() >= 10
+        && request.resource.data.participantId == request.auth.uid
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[A-Za-z0-9]{4,24}$')
+        && isLoginFor(request.resource.data.username)
+        && existsAfter(participantDoc(request.auth.uid))
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'participantId', 'claimedAt']);
+             .hasOnly(['status', 'participantId', 'username', 'claimedAt']);
       allow create, delete: if false;
     }
 
-    // Username -> participant lookup. `get` by exact name (that's the
-    // login), no listing, create-once, never changed from the client.
-    match /usernames/{name} {
-      allow get: if signedIn();
-      allow list: if false;
-      allow create: if signedIn()
-        && name.matches('^[a-z0-9]{4,24}$')
-        && request.resource.data.participantId is string
-        && request.resource.data.keys().hasOnly(['participantId', 'createdAt']);
-      allow update, delete: if false;
-    }
-
-    // Participant records. IDs are 20-char random strings, so `get` by
-    // exact ID is safe; no listing. Clients may only bump lastSeenAt.
+    // Participant records, keyed by Firebase Auth UID. Owner-only.
     match /participants/{pid} {
-      allow get: if signedIn();
+      allow get: if signedIn() && request.auth.uid == pid;
       allow list: if false;
       allow create: if signedIn()
-        && pid.size() >= 10
-        && request.resource.data.username is string
+        && request.auth.uid == pid
+        && request.resource.data.keys().hasOnly(['code', 'username', 'createdAt', 'lastSeenAt'])
         && request.resource.data.code is string
-        && request.resource.data.keys().hasOnly(['code', 'username', 'createdAt', 'lastSeenAt']);
+        && request.resource.data.username is string
+        && getAfter(codeDoc(request.resource.data.code)).data.participantId == pid;
       allow update: if signedIn()
+        && request.auth.uid == pid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt']);
       allow delete: if false;
 
       // Visit log for the study — write-only from the client.
       match /sessions/{sid} {
         allow create: if signedIn()
+          && request.auth.uid == pid
           && request.resource.data.keys().hasOnly(['at', 'userAgent']);
         allow read, update, delete: if false;
       }

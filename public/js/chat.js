@@ -1,36 +1,37 @@
-// Wiring for chat.html — session guard, iframe embed, visit logging.
+// Wiring for chat.html — session guard, chat embed, visit logging.
 
-import { getSession, clearSession, recordVisit } from "./auth.js";
-import { CHATBOT_URL, PASS_PARTICIPANT_ID } from "./config.js";
+import { loadSession, signOut, recordVisit } from "./auth.js";
+import { startDotty } from "./dewey.js";
 
-const session = getSession();
+const session = await loadSession().catch(() => null);
+
 if (!session) {
+  // Not signed in, or signed in without a claimed study code.
+  await signOut().catch(() => {});
   location.replace("/");
 } else {
   document.getElementById("chat-username").textContent = session.username;
 
-  const frame = document.getElementById("chat-frame");
+  const frame = document.getElementById("dewey--frame");
   const placeholder = document.getElementById("chat-placeholder");
 
-  if (CHATBOT_URL) {
-    let url = CHATBOT_URL;
-    if (PASS_PARTICIPANT_ID) {
-      url +=
-        (url.includes("?") ? "&" : "?") +
-        "participant=" +
-        encodeURIComponent(session.participantId);
-    }
-    frame.src = url;
-    frame.hidden = false;
-  } else {
-    placeholder.hidden = false;
-  }
+  document.getElementById("signout-btn").addEventListener("click", async () => {
+    await signOut();
+    location.replace("/");
+  });
 
   // Log the visit for the study (never blocks the participant).
   recordVisit(session.participantId);
 
-  document.getElementById("signout-btn").addEventListener("click", () => {
-    clearSession();
-    location.replace("/");
-  });
+  frame.hidden = false;
+  try {
+    await startDotty(session.participantId, frame.id);
+  } catch (err) {
+    console.error(err);
+    frame.hidden = true;
+    document.getElementById("placeholder-title").textContent = "Dotty isn't available right now";
+    document.getElementById("placeholder-note").textContent =
+      "Please check your internet connection and try again in a moment.";
+    placeholder.hidden = false;
+  }
 }
