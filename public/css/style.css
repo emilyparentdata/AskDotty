@@ -196,12 +196,24 @@ h1 {
 .site-footer {
   color: var(--ink-soft);
   font-size: 0.8rem;
+  line-height: 1.5;
   text-align: center;
+  width: 100%;
   max-width: 420px;
-  padding: 0 8px;
+  padding: 16px 20px;
+  /* White panel: the partner logo has a solid white background. */
+  background: var(--card);
+  border-radius: var(--radius);
 }
 
-.footer-study { opacity: 0.85; }
+.site-footer p { margin: 8px 0 0; }
+
+.partner-logos {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
 
 .spinner {
   width: 40px;
