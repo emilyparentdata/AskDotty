@@ -1,7 +1,7 @@
 {
   "hosting": [
     {
-      "site": "askbetty",
+      "site": "askbetsy",
       "public": "public",
       "ignore": [
         "firebase.json",
@@ -65,6 +65,22 @@
               "value": "no-cache"
             }
           ]
+        }
+      ]
+    },
+    {
+      "site": "askbetty",
+      "public": "public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "redirects": [
+        {
+          "source": "/:path*",
+          "destination": "https://askbetsy.web.app/:path*",
+          "type": 302
         }
       ]
     }

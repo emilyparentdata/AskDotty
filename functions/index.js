@@ -1,4 +1,4 @@
-// Cloud Functions for Betty.
+// Cloud Functions for Betsy.
 //
 // resetPin: a participant who forgot their username or PIN enters the code
 // from their study card and a new PIN. The card code is the root credential
@@ -30,7 +30,7 @@ function pinProblem(pin) {
 
 exports.resetPin = onCall({ maxInstances: 5 }, async (request) => {
   const { code, pin } = request.data || {};
-  if (typeof code !== "string" || !/^BETTY-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+  if (typeof code !== "string" || !/^BETSY-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
     throw new HttpsError("invalid-argument", "Invalid code.");
   }
   const problem = pinProblem(pin);

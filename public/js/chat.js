@@ -1,7 +1,7 @@
 // Wiring for chat.html — session guard, chat embed, visit logging.
 
 import { loadSession, signOut, recordVisit } from "./auth.js";
-import { startBetty, forgetParticipant } from "./dewey.js";
+import { startBetsy, forgetParticipant } from "./dewey.js";
 
 const session = await loadSession().catch(() => null);
 
@@ -26,11 +26,11 @@ if (!session) {
 
   frame.hidden = false;
   try {
-    await startBetty(session.participantId, frame.id);
+    await startBetsy(session.participantId, frame.id);
   } catch (err) {
     console.error(err);
     frame.hidden = true;
-    document.getElementById("placeholder-title").textContent = "Betty isn't available right now";
+    document.getElementById("placeholder-title").textContent = "Betsy isn't available right now";
     document.getElementById("placeholder-note").textContent =
       "Please check your internet connection and try again in a moment.";
     placeholder.hidden = false;

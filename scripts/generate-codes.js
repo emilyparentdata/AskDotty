@@ -12,7 +12,7 @@
 //   node generate-codes.js 100            → 100 codes into live Firestore + codes.csv
 //   node generate-codes.js 10 --emulator  → 10 codes into the local emulator
 //
-// Codes look like BETTY-K4M7-P9RX. The charset skips 0/O and 1/I/L so
+// Codes look like BETSY-K4M7-P9RX. The charset skips 0/O and 1/I/L so
 // codes are easy to read aloud and type.
 
 const fs = require("fs");
@@ -28,7 +28,7 @@ if (!Number.isInteger(COUNT) || COUNT < 1 || COUNT > 10000) {
 }
 
 const CHARSET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const PREFIX = "BETTY";
+const PREFIX = "BETSY";
 
 function makeCode() {
   let body = "";
@@ -46,7 +46,7 @@ async function main() {
 
   if (USE_EMULATOR) {
     process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
-    admin.initializeApp({ projectId: readProjectId() || "demo-betty" });
+    admin.initializeApp({ projectId: readProjectId() || "demo-betsy" });
     console.log("Writing to the LOCAL EMULATOR (127.0.0.1:8080)");
   } else {
     const keyPath = path.join(

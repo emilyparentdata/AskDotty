@@ -1,4 +1,4 @@
-// Betty auth & session logic.
+// Betsy auth & session logic.
 // Identity = a Firebase Auth email/password account. The "email" is built
 // from the self-chosen username (never a real address) and the password is
 // a 6-digit PIN. The account's UID is the participant ID.
@@ -83,9 +83,9 @@ function loginEmail(username) {
   return username.trim().toLowerCase() + "@" + LOGIN_EMAIL_DOMAIN;
 }
 
-function bettyError(kind, message) {
+function betsyError(kind, message) {
   const err = new Error(message);
-  err.betty = kind;
+  err.betsy = kind;
   return err;
 }
 
@@ -94,8 +94,8 @@ function bettyError(kind, message) {
 // Charset excludes 0/O, 1/I/L to avoid hard-to-read codes.
 export const CODE_CHARSET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-// Accepts "betty-k4m7 p9rx", "K4M7P9RX", etc. Returns the canonical
-// document ID ("BETTY-K4M7-P9RX") or null if it can't be a code.
+// Accepts "betsy-k4m7 p9rx", "K4M7P9RX", etc. Returns the canonical
+// document ID ("BETSY-K4M7-P9RX") or null if it can't be a code.
 export function normalizeCode(raw) {
   let s = (raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (s.startsWith(CODE_PREFIX)) s = s.slice(CODE_PREFIX.length);
@@ -132,7 +132,7 @@ export async function signIn(username, pin) {
   if (!session) {
     // An auth account without a claimed code — not a real participant.
     await fbSignOut(auth);
-    throw bettyError("bad-login", "No participant record.");
+    throw betsyError("bad-login", "No participant record.");
   }
   return session;
 }
@@ -144,11 +144,11 @@ function translateAuthError(err) {
     case "auth/wrong-password":
     case "auth/user-not-found":
     case "auth/invalid-email":
-      return bettyError("bad-login", "Wrong username or PIN.");
+      return betsyError("bad-login", "Wrong username or PIN.");
     case "auth/too-many-requests":
-      return bettyError("too-many", "Too many attempts.");
+      return betsyError("too-many", "Too many attempts.");
     case "auth/network-request-failed":
-      return bettyError("network", "Network error.");
+      return betsyError("network", "Network error.");
     default:
       return err;
   }
@@ -167,7 +167,7 @@ export async function createAccount(code, rawUsername, pin) {
   } catch (err) {
     if (err && err.code === "auth/email-already-in-use") {
       user = await recoverUnfinishedSignup(email, pin);
-      if (!user) throw bettyError("username-taken", "That username is taken.");
+      if (!user) throw betsyError("username-taken", "That username is taken.");
     } else {
       throw translateAuthError(err);
     }
@@ -194,7 +194,7 @@ export async function createAccount(code, rawUsername, pin) {
     // Don't leave a login behind that squats the username.
     await deleteUser(user).catch(() => {});
     if (err && err.code === "permission-denied") {
-      throw bettyError("claim-failed", "Something went wrong claiming that code.");
+      throw betsyError("claim-failed", "Something went wrong claiming that code.");
     }
     throw err;
   }
@@ -223,7 +223,7 @@ export async function resetPinWithCode(code, pin) {
     username = result.data.username;
   } catch (err) {
     console.error(err);
-    throw bettyError("reset-failed", "PIN reset is unavailable.");
+    throw betsyError("reset-failed", "PIN reset is unavailable.");
   }
   return signIn(username, pin);
 }
@@ -298,7 +298,7 @@ const COMMON_NAMES = new Set([
   "james","mary","robert","patricia","john","jennifer","michael","linda",
   "david","elizabeth","william","barbara","richard","susan","joseph","jessica",
   "thomas","sarah","charles","karen","christopher","lisa","daniel","nancy",
-  "matthew","betty","anthony","sandra","mark","margaret","donald","ashley",
+  "matthew","betsy","anthony","sandra","mark","margaret","donald","ashley",
   "steven","kimberly","andrew","emily","paul","donna","joshua","michelle",
   "kenneth","carol","kevin","amanda","brian","melissa","george","deborah",
   "timothy","stephanie","ronald","dorothy","jason","rebecca","edward","sharon",

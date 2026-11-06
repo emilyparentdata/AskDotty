@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Renames every study code from one prefix to another, keeping the random
-// part: DOTTY-K4M7-P9RX becomes BETTY-K4M7-P9RX. Codes are document IDs, so
+// part: DOTTY-K4M7-P9RX becomes BETSY-K4M7-P9RX. Codes are document IDs, so
 // each one is copied to its new ID and the old one deleted; a claimed code's
 // participant record is repointed in the same batch. Writes a CSV of the
 // renamed unclaimed codes, ready for printing cards.
 //
 // Usage:
-//   node rename-code-prefix.js DOTTY BETTY              → dry run
-//   node rename-code-prefix.js DOTTY BETTY --confirm    → apply
+//   node rename-code-prefix.js DOTTY BETSY              → dry run
+//   node rename-code-prefix.js DOTTY BETSY --confirm    → apply
 //   add --emulator to work against the local emulator
 
 const fs = require("fs");
@@ -27,7 +27,7 @@ async function main() {
   const admin = require("firebase-admin");
   if (USE_EMULATOR) {
     process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
-    admin.initializeApp({ projectId: readProjectId() || "demo-betty" });
+    admin.initializeApp({ projectId: readProjectId() || "demo-betsy" });
     console.log("Using the LOCAL EMULATOR\n");
   } else {
     const keyPath = path.join(os.homedir(), ".secrets", "askdotty-service-account.json");

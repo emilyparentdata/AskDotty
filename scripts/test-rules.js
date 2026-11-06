@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks firestore.rules against the Firestore emulator.
 //
-// Usage (with `firebase emulators:start --project demo-betty` running):
+// Usage (with `firebase emulators:start --project demo-betsy` running):
 //   cd scripts && npm install && node test-rules.js
 
 const fs = require("fs");
@@ -16,12 +16,12 @@ const {
   doc, getDoc, setDoc, updateDoc, writeBatch, collection, getDocs, addDoc,
 } = require("firebase/firestore");
 
-const CODE = "BETTY-ABCD-EFGH";
-const OTHER_CODE = "BETTY-HJKM-NPQR";
+const CODE = "BETSY-ABCD-EFGH";
+const OTHER_CODE = "BETSY-HJKM-NPQR";
 
 async function main() {
   const env = await initializeTestEnvironment({
-    projectId: "demo-betty",
+    projectId: "demo-betsy",
     firestore: {
       host: "127.0.0.1",
       port: 8080,

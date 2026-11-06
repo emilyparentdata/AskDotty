@@ -60,7 +60,7 @@ async function waitForIdentify(timeoutMs) {
 }
 
 // Starts the chat in `targetElementId` for this participant.
-export async function startBetty(participantId, targetElementId) {
+export async function startBetsy(participantId, targetElementId) {
   if (!DEWEY_KEY) throw new Error("DEWEY_KEY is not set.");
   const dewey = await loadScript(DEWEY_KEY, { verbose: false, targetElementId });
 

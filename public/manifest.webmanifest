@@ -1,6 +1,6 @@
 {
-  "name": "Betty",
-  "short_name": "Betty",
+  "name": "Betsy",
+  "short_name": "Betsy",
   "description": "Your care companion — answers about your care, any time.",
   "start_url": "/",
   "display": "standalone",
@@ -8,17 +8,17 @@
   "theme_color": "#FAF6EF",
   "icons": [
     {
-      "src": "/icons/betty-192.png",
+      "src": "/icons/betsy-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icons/betty-512.png",
+      "src": "/icons/betsy-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "/icons/betty.svg",
+      "src": "/icons/betsy.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

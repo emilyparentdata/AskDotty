@@ -8,7 +8,7 @@
 //
 // Usage:
 //   node reset-accounts.js --all-claimed              → dry run, lists everything
-//   node reset-accounts.js BETTY-AAAA-BBBB            → dry run, one code
+//   node reset-accounts.js BETSY-AAAA-BBBB            → dry run, one code
 //   node reset-accounts.js --all-claimed --confirm    → actually delete
 //   add --emulator to work against the local emulator
 
@@ -33,7 +33,7 @@ async function main() {
   if (USE_EMULATOR) {
     process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
     process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";
-    admin.initializeApp({ projectId: readProjectId() || "demo-betty" });
+    admin.initializeApp({ projectId: readProjectId() || "demo-betsy" });
     console.log("Using the LOCAL EMULATOR\n");
   } else {
     const keyPath = path.join(os.homedir(), ".secrets", "askdotty-service-account.json");

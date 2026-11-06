@@ -1,7 +1,7 @@
 {
-  "name": "betty-scripts",
+  "name": "betsy-scripts",
   "private": true,
-  "description": "Admin scripts for the Betty study (code generation)",
+  "description": "Admin scripts for the Betsy study (code generation)",
   "dependencies": {
     "firebase-admin": "^13.0.0"
   },
