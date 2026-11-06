@@ -47,16 +47,11 @@ existing data or setup, and no participant ever sees them:
 - the `dotty_session_v1` key that `auth.js` clears from old browsers
 - your local key file `~/.secrets/askdotty-service-account.json`
 
-`firebase.json` deploys the same pages to both askbetsy.web.app and the old
-askdotty-ddf49.web.app. Dewey only serves the chat on origins in its
-`identity_origins` allowlist, and until askbetsy.web.app is added the chat
-fails there, so the old address stays fully working in the meantime. Once
-Dewey confirms, switch the `askdotty-ddf49` entry to a redirect:
-
-```json
-"redirects": [{ "source": "/:path*",
-                "destination": "https://askbetsy.web.app/:path*", "type": 302 }]
-```
+`firebase.json` serves the site at askbetsy.web.app. The two older addresses,
+askdotty-ddf49.web.app and askbetty.web.app, redirect there path-for-path.
+Dewey only serves the chat on origins in its `identity_origins` allowlist,
+which includes askbetsy.web.app; any new address (a custom domain, say) has
+to be added there by Dewey before the chat will load on it.
 
 ## One-time setup
 

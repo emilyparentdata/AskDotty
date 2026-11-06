@@ -42,29 +42,16 @@
         "**/.*",
         "**/node_modules/**"
       ],
-      "cleanUrls": true,
-      "headers": [
+      "redirects": [
         {
-          "source": "**",
-          "headers": [
-            {
-              "key": "X-Content-Type-Options",
-              "value": "nosniff"
-            },
-            {
-              "key": "Referrer-Policy",
-              "value": "strict-origin-when-cross-origin"
-            }
-          ]
+          "source": "/",
+          "destination": "https://askbetsy.web.app/",
+          "type": 302
         },
         {
-          "source": "**/*.@(html|js|css|webmanifest)",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "no-cache"
-            }
-          ]
+          "source": "/:path*",
+          "destination": "https://askbetsy.web.app/:path*",
+          "type": 302
         }
       ]
     },
@@ -77,6 +64,11 @@
         "**/node_modules/**"
       ],
       "redirects": [
+        {
+          "source": "/",
+          "destination": "https://askbetsy.web.app/",
+          "type": 302
+        },
         {
           "source": "/:path*",
           "destination": "https://askbetsy.web.app/:path*",
