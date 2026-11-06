@@ -1,13 +1,13 @@
-# Dotty — Study Website
+# Betty — Study Website
 
-A small, warm, mobile-first front end for the Dotty chatbot study. Participants
+A small, warm, mobile-first front end for the Betty chatbot study. Participants
 enroll with a study code, pick a PII-free username and a 6-digit PIN, and land
-in a chat page where the Dotty chatbot is embedded. No real emails and no
+in a chat page where the Betty chatbot is embedded. No real emails and no
 personal information.
 
 ## How identity works
 
-- **Enrollment code** (`DOTTY-XXXX-XXXX`) — handed out at study enrollment.
+- **Enrollment code** (`BETTY-XXXX-XXXX`) — handed out at study enrollment.
   The first time, it's used to create the login. After that it's the recovery
   key: entering it shows the username and lets the participant set a new PIN.
 - **Username + 6-digit PIN** — the everyday login. Usernames are screened
@@ -29,6 +29,33 @@ whose username it records — checked by `scripts/test-rules.js`.
 
 PIN resets run server-side in a Cloud Function (`functions/index.js`,
 `resetPin`), since a browser can't change a password it doesn't know.
+
+## Naming
+
+The study was renamed from Dotty to Betty on 2026-11-05. Everything a
+participant sees says Betty, including the study codes (`BETTY-XXXX-XXXX`),
+and the site is served at https://askbetty.web.app. A few internal
+identifiers still say "dotty" on purpose, because renaming them would break
+existing data or setup, and no participant ever sees them:
+
+- the Firebase project ID `askdotty-ddf49` (Firebase can't rename projects)
+- `login.askdotty.org` — the hidden login "email" domain (renaming orphans
+  every existing login)
+- `participants.askdotty.org` — the placeholder email domain sent to Dewey
+  (renaming splits each participant's conversations in Dewey's records)
+- the `dotty_session_v1` key that `auth.js` clears from old browsers
+- your local key file `~/.secrets/askdotty-service-account.json`
+
+`firebase.json` deploys the same pages to both askbetty.web.app and the old
+askdotty-ddf49.web.app. Dewey only serves the chat on origins in its
+`identity_origins` allowlist, and until askbetty.web.app is added the chat
+fails there, so the old address stays fully working in the meantime. Once
+Dewey confirms, switch the `askdotty-ddf49` entry to a redirect:
+
+```json
+"redirects": [{ "source": "/:path*",
+                "destination": "https://askbetty.web.app/:path*", "type": 302 }]
+```
 
 ## One-time setup
 
@@ -64,7 +91,7 @@ refuses the session — "Chat could not verify your session" — because our
 origin isn't in Dewey's `identity_origins` allowlist. **Until Dewey allowlists
 our origins the chat will not work**, since their SDK never falls back to an
 unattributed session. Asked Scott to add the Firebase Hosting domains,
-askdotty.org, and localhost for testing.
+askbetty.org, and localhost for testing.
 
 Note their script is served with an 8-day cache lifetime, so a fix on Dewey's
 side can take days to reach browsers: `DEWEY_SCRIPT_VERSION` in

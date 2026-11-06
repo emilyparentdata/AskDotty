@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Dotty — Your care companion</title>
-  <meta name="description" content="Dotty is a friendly assistant that can answer questions about your care, any time.">
+  <title>Betty — Your care companion</title>
+  <meta name="description" content="Betty is a friendly assistant that can answer questions about your care, any time.">
   <meta name="theme-color" content="#FAF6EF">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/dotty.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/icons/dotty-180.png">
+  <link rel="icon" href="/icons/betty.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/betty-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
 
     <!-- Returning participants: username + PIN -->
     <section id="step-login" class="card" hidden>
-      <div class="dotty-mark" aria-hidden="true">
+      <div class="betty-mark" aria-hidden="true">
         <svg viewBox="0 0 120 120" width="88" height="88">
           <circle cx="60" cy="60" r="52" fill="#E07856"/>
           <circle cx="44" cy="52" r="5.5" fill="#3D3833"/>
@@ -28,7 +28,7 @@
           <circle cx="93" cy="27" r="8" fill="#F2C94C"/>
         </svg>
       </div>
-      <h1>Hi, I'm Dotty.</h1>
+      <h1>Hi, I'm Betty.</h1>
       <p class="lede">I'm here to answer your questions about your care — any time, day or night.</p>
 
       <form id="login-form" novalidate>
@@ -53,7 +53,7 @@
 
     <!-- Card code: first visit, or recovering a forgotten login -->
     <section id="step-code" class="card" hidden>
-      <div class="dotty-mark small" aria-hidden="true">
+      <div class="betty-mark small" aria-hidden="true">
         <svg viewBox="0 0 120 120" width="64" height="64">
           <circle cx="60" cy="60" r="52" fill="#E07856"/>
           <circle cx="44" cy="52" r="5.5" fill="#3D3833"/>
@@ -69,7 +69,7 @@
         <label for="code-input" class="field-label">Study code</label>
         <input id="code-input" class="text-input" type="text"
                autocapitalize="characters" autocorrect="off" spellcheck="false"
-               placeholder="e.g. DOTTY-XXXX-XXXX" required>
+               placeholder="e.g. BETTY-XXXX-XXXX" required>
         <p id="code-error" class="error-msg" role="alert" hidden></p>
         <button type="submit" class="btn-primary" id="code-btn">
           <span class="btn-label">Continue</span>
@@ -142,7 +142,7 @@
     </section>
 
     <footer class="site-footer">
-      <p>Dotty is part of a research study. <span class="footer-study">[Study/IRB contact information goes here.]</span></p>
+      <p>Betty is part of a research study. <span class="footer-study">[Study/IRB contact information goes here.]</span></p>
     </footer>
   </main>
 

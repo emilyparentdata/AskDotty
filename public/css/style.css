@@ -1,4 +1,4 @@
-/* Dotty — warm, clean, mobile-first */
+/* Betty — warm, clean, mobile-first */
 
 :root {
   --cream: #FAF6EF;
@@ -64,8 +64,8 @@ body {
   min-height: 200px;
 }
 
-.dotty-mark { margin-bottom: 8px; }
-.dotty-mark.small { margin-bottom: 4px; }
+.betty-mark { margin-bottom: 8px; }
+.betty-mark.small { margin-bottom: 4px; }
 
 h1 {
   font-size: 1.65rem;

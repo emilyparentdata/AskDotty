@@ -41,7 +41,7 @@ function goToChat() {
 
 // Friendly message for errors thrown by auth.js.
 function messageFor(err, fallback) {
-  switch (err && err.dotty) {
+  switch (err && err.betty) {
     case "bad-login":
       return "That username and PIN don't match. Please try again.";
     case "too-many":

@@ -21,7 +21,7 @@ service cloud.firestore {
       return /databases/$(database)/documents/participants/$(pid);
     }
 
-    // Enrollment codes. Doc IDs are unguessable (DOTTY-XXXX-XXXX) and the
+    // Enrollment codes. Doc IDs are unguessable (BETTY-XXXX-XXXX) and the
     // code is read before sign-in, so `get` is open; `list` is denied to
     // prevent enumeration.
     match /codes/{code} {

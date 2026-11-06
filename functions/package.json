@@ -1,7 +1,7 @@
 {
-  "name": "dotty-functions",
+  "name": "betty-functions",
   "private": true,
-  "description": "Cloud Functions for the Dotty study (PIN reset)",
+  "description": "Cloud Functions for the Betty study (PIN reset)",
   "main": "index.js",
   "engines": {
     "node": "22"

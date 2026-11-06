@@ -1,5 +1,5 @@
 // ============================================================
-// Dotty configuration — the only file you should need to edit.
+// Betty configuration — the only file you should need to edit.
 // ============================================================
 
 // 1. Firebase web app config (from Firebase Console → Project settings →
@@ -13,7 +13,7 @@ export const firebaseConfig = {
   appId: "1:749503743797:web:695df0089e843aa2ce2e7c",
 };
 
-// 2. Dewey (the Dotty chatbot) embed. DEWEY_KEY is the public embed key
+// 2. Dewey (the Betty chatbot) embed. DEWEY_KEY is the public embed key
 //    Dewey gave us; leave it empty ("") to show a placeholder instead.
 export const DEWEY_KEY = "1f9228c8-8863-47ed-bdac-46afdd7ac794";
 
@@ -23,7 +23,7 @@ export const DEWEY_KEY = "1f9228c8-8863-47ed-bdac-46afdd7ac794";
 export const DEWEY_EMAIL_DOMAIN = "participants.askdotty.org";
 
 // 4. Study code format (used to tell codes apart from usernames).
-export const CODE_PREFIX = "DOTTY";
+export const CODE_PREFIX = "BETTY";
 export const CODE_BODY_LENGTH = 8; // characters after the prefix
 
 // 5. Logins are Firebase Auth email/password accounts where the "email" is
